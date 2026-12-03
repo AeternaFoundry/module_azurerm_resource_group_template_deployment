@@ -26,6 +26,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.resource_group_template_deployments : (
+        can(regex("^([a-zA-Z0-9-._\\(\\)]){1,}?$", v.name))
+      )
+    ])
+    error_message = "[from validate.TemplateDeploymentName: must match ^([a-zA-Z0-9-._\\(\\)]){1,}?$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.resource_group_template_deployments : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -50,11 +58,27 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.resource_group_template_deployments : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.resource_group_template_deployments : (
+        contains(["Complete", "Incremental"], v.deployment_mode)
+      )
+    ])
+    error_message = "must be one of: Complete, Incremental"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.resource_group_template_deployments : (
         v.tags == null || (length(v.tags) <= 50)
       )
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 8 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 5 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
